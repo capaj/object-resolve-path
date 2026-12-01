@@ -23,31 +23,30 @@ Reads use ordinary JavaScript property lookup, including inherited properties.
 `require('object-resolve-path/path').get(path).setValueFrom(obj, value)` can add or update the final property. It returns `false` if an intermediate property is missing or inherited, if the path contains `__proto__`, or if it accesses the `prototype` property of a function.
 
 ## Typical usecase?
-Most other libraries for accessing deeply nested properties of an object don't work with bracket syntax. This one does work with bracket syntax.
+Bracket notation can address an array index or a key containing punctuation, as in `items[0]["display.name"]`. Invalid path syntax throws an error.
 
 For thorough description, check the [tests](https://github.com/capaj/object-resolve-path/blob/master/test/object-resolve-path.spec.js).
 
-### Similar modules:
+### Similar modules
 
-https://www.npmjs.com/package/lodash.get (works for both but much much slower, doesn't throw when path is not valid, object-resolve-path does)
-
-https://github.com/deoxxa/dotty (works only for dots)
-
-https://github.com/Ntran013/dot-access  (works only for dots)
-
-https://github.com/substack/js-traverse (much more complex and useful)
-
+- Dot and bracket notation, arrays of keys, and an optional default value. [lodash.get](https://www.npmjs.com/package/lodash.get)
+- Dot-separated strings and arrays of keys. [dotty](https://github.com/deoxxa/dotty)
+- Getters and setters for nested properties. [dot-access](https://github.com/ntharim/dot-access)
+- Recursive traversal and lookups by arrays of keys. [js-traverse](https://github.com/ljharb/js-traverse)
 
 ## Benchmarks
 
-Measured with Node.js 24.2.0.
+Run `npm install` and `npm run benchmark` from a checkout. Each getter repeatedly reads the same four-segment path from the same object. The benchmark checks that all six return `"g"` before timing. It reuses the path strings and the key array across iterations.
 
-```
-node benchmark.js
-lodash.get x 22,057,922 ops/sec ±0.49% (99 runs sampled)
-object-resolve-path x 44,094,957 ops/sec ±0.88% (98 runs sampled)
-Fastest is object-resolve-path
+Measured on Node.js 24.2.0, Linux x64, AMD Ryzen 9 9900X. The margin of error is relative to each throughput estimate.
 
-```
+| Library | Version | Path argument | Lookups/sec | Margin of error |
+| --- | --- | --- | ---: | ---: |
+| observe-js | 0.5.7 | `b["e"][1].f` | 213,772,659 | ±5.24% |
+| object-resolve-path | 1.1.2 | `b["e"][1].f` | 43,044,474 | ±1.41% |
+| lodash.get | 4.4.2 | `b["e"][1].f` | 22,111,444 | ±0.61% |
+| traverse (js-traverse) | 0.6.14 | `['b', 'e', '1', 'f']` | 21,825,440 | ±2.34% |
+| dotty | 0.1.2 | `b.e.1.f` | 12,678,948 | ±0.68% |
+| dot-access | 1.0.0 | `b["e"][1].f` | 4,311,561 | ±0.46% |
 
 [![js-standard-style](https://cdn.rawgit.com/feross/standard/master/badge.svg)](https://github.com/feross/standard)
