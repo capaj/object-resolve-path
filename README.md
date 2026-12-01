@@ -47,7 +47,7 @@ Results are in millions of update/read pairs per second with relative margins of
 
 | Library | Version | Mixed depths | Sibling records |
 | --- | --- | ---: | ---: |
-| object-resolve-path | this checkout | 52.97 ±0.31% | 42.44 ±0.20% |
+| object-resolve-path | main | 52.97 ±0.31% | 42.44 ±0.20% |
 | observe-js | 0.5.7 | 64.63 ±0.29% | 38.42 ±0.22% |
 | traverse (js-traverse) | 0.6.14 | 27.57 ±0.62% | 20.13 ±0.28% |
 | lodash.get | 4.4.2 | 18.49 ±0.36% | 15.58 ±0.32% |
