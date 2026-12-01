@@ -18,6 +18,10 @@ const someId = 'some-id'
 resolvePath(someObject, `a.b['${someId}']`); //return key 'some-id' from the nested a.b object
 ```
 
+Reads use ordinary JavaScript property lookup, including inherited properties.
+
+`require('object-resolve-path/path').get(path).setValueFrom(obj, value)` can add or update the final property. It returns `false` if an intermediate property is missing or inherited, if the path contains `__proto__`, or if it accesses the `prototype` property of a function.
+
 ## Typical usecase?
 Most other libraries for accessing deeply nested properties of an object don't work with bracket syntax. This one does work with bracket syntax.
 
@@ -36,10 +40,12 @@ https://github.com/substack/js-traverse (much more complex and useful)
 
 ## Benchmarks
 
+Measured with Node.js 24.2.0.
+
 ```
 node benchmark.js
-lodash.get x 2,253,484 ops/sec ±0.83% (94 runs sampled)
-object-resolve-path x 39,876,349 ops/sec ±0.82% (92 runs sampled)
+lodash.get x 22,057,922 ops/sec ±0.49% (99 runs sampled)
+object-resolve-path x 44,094,957 ops/sec ±0.88% (98 runs sampled)
 Fastest is object-resolve-path
 
 ```
