@@ -1,3 +1,4 @@
+var assert = require('assert');
 var expect = require('chai').expect;
 
 var resolve = require('../object-resolve-path');
@@ -49,18 +50,18 @@ describe('object-resolve-path', function() {
   });
 
   it('should throw when path is not a string', function() {
-    expect(function() {
+    assert.throws(function() {
       resolve(testObj, null);
-    }).to.throw();
+    }, TypeError);
 
-    expect(function() {
+    assert.throws(function() {
       resolve(undefined, 'x');
-    }).to.throw();
+    }, TypeError);
   });
 
   it('should throw when string is invalid path', function(){
-    expect(function() {
+    assert.throws(function() {
       resolve(testObj, '.');
-    }).to.throw();
+    }, /not a valid object path/);
   });
 });
