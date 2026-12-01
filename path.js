@@ -110,19 +110,17 @@ function Path (parts, privateToken) {
 var pathCache = Object.create(null)
 
 function getPath (pathString) {
-  if (pathString instanceof Path)
-    return pathString
-
-  if (pathString == null || pathString.length == 0)
-    pathString = ''
-
-  if (typeof pathString != 'string') {
-    if (isIndex(pathString.length)) {
+  if (typeof pathString !== 'string') {
+    if (pathString instanceof Path)
+      return pathString
+    if (pathString == null || pathString.length == 0) {
+      pathString = ''
+    } else if (isIndex(pathString.length)) {
       // Constructed with array-like (pre-parsed) keys
       return new Path(pathString, constructorIsPrivate)
+    } else {
+      pathString = String(pathString)
     }
-
-    pathString = String(pathString)
   }
 
   var path = pathCache[pathString]
@@ -167,7 +165,12 @@ Path.prototype = createObject({
   },
 
   getValueFrom: function (obj, directObserver) {
-    for (var i = 0; i < this.length; i++) {
+    if (!(this.length > 0)) return obj
+    if (obj == null) return
+
+    // Give reads on the root object a separate inline cache from nested reads.
+    obj = obj[this[0]]
+    for (var i = 1; i < this.length; i++) {
       if (obj == null)
         return
       obj = obj[this[i]]

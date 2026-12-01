@@ -3,6 +3,34 @@ var resolve = require('..')
 var Path = require('../path')
 
 describe('path getters', function () {
+  it('normalizes array-like and string-coercible inputs to Path.get', function () {
+    var obj = { profile: { score: 7 } }
+    var path = Path.get('profile.score')
+
+    expect(Path.get(path)).to.equal(path)
+    expect(Path.get({ toString: function () { return 'profile.score' } })).to.equal(path)
+    expect(Path.get({ 0: 'profile', 1: 'score', length: 2 }).getValueFrom(obj)).to.equal(7)
+    expect(Path.get(null)).to.equal(Path.get(''))
+    expect(Path.get([])).to.equal(Path.get(''))
+  })
+
+  it('reads the root property once and observes changes to the remaining path', function () {
+    var path = Path.get(['first', 'unused'])
+    var reads = 0
+    var obj = {
+      get first () {
+        reads++
+        path.pop()
+        return 'current'
+      }
+    }
+
+    expect(path.getValueFrom(obj)).to.equal('current')
+    expect(reads).to.equal(1)
+    expect(path.getValueFrom(null)).to.equal(undefined)
+    expect(Path.get('').getValueFrom(null)).to.equal(null)
+  })
+
   it('reads backslashes and quotes literally in both path forms', function () {
     var key = 'draft\\"copy'
     var obj = {}

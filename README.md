@@ -19,6 +19,7 @@ resolvePath(someObject, `a.b['${someId}']`); //return key 'some-id' from the nes
 ```
 
 Reads use ordinary JavaScript property lookup, including inherited properties.
+For repeated reads, keep the result of `Path.get(path)` from `require('object-resolve-path/path')`. Its `getValueFrom(obj)` method skips the path-cache lookup and reads the current properties on each call.
 
 `require('object-resolve-path/path').get(path).setValueFrom(obj, value)` can add or update the final property. It returns `false` if an intermediate property is missing or inherited, if the path contains `__proto__`, or if it accesses the `prototype` property of a function.
 
@@ -36,17 +37,23 @@ For thorough description, check the [tests](https://github.com/capaj/object-reso
 
 ## Benchmarks
 
-Run `npm install` and `npm run benchmark` from a checkout. Each getter repeatedly reads the same four-segment path from the same object. The benchmark checks that all six return `"g"` before timing. It reuses the path strings and the key array across iterations.
+Run `npm install` and `npm run benchmark` from a checkout. Each library and workload runs in a fresh Node.js process with warmed paths. To measure a single case, run a command such as `npm run benchmark -- mixed observe-js`.
 
-Measured on Node.js 24.2.0, Linux x64, AMD Ryzen 9 9900X. The margin of error is relative to each throughput estimate.
+The **mixed-depth** workload cycles through 12 paths of one to five segments, including array indexes and a quoted key. The **sibling-record** workload cycles through 32 four-segment paths from `profile.rows.r10.value` to `profile.rows.r41.value`. Dotty receives dot-separated strings and traverse receives arrays of keys. The other getters receive dot and bracket notation.
 
-| Library | Version | Path argument | Lookups/sec | Margin of error |
-| --- | --- | --- | ---: | ---: |
-| observe-js | 0.5.7 | `b["e"][1].f` | 213,772,659 | ±5.24% |
-| object-resolve-path | 1.1.2 | `b["e"][1].f` | 43,044,474 | ±1.41% |
-| lodash.get | 4.4.2 | `b["e"][1].f` | 22,111,444 | ±0.61% |
-| traverse (js-traverse) | 0.6.14 | `['b', 'e', '1', 'f']` | 21,825,440 | ±2.34% |
-| dotty | 0.1.2 | `b.e.1.f` | 12,678,948 | ±0.68% |
-| dot-access | 1.0.0 | `b["e"][1].f` | 4,311,561 | ±0.46% |
+Each round visits every path once. It alternates between two root objects and swaps the profile attached to each root on its next visit. For each timed pair, the benchmark writes a new number at the selected path, calls the getter, and checks its return value.
+
+Results are in millions of update/read pairs per second with relative margins of error. This run used Node.js 24.2.0 on Linux x64 with an AMD Ryzen 9 9900X.
+
+| Library | Version | Mixed depths | Sibling records |
+| --- | --- | ---: | ---: |
+| object-resolve-path | this checkout | 52.97 ±0.31% | 42.44 ±0.20% |
+| observe-js | 0.5.7 | 64.63 ±0.29% | 38.42 ±0.22% |
+| traverse (js-traverse) | 0.6.14 | 27.57 ±0.62% | 20.13 ±0.28% |
+| lodash.get | 4.4.2 | 18.49 ±0.36% | 15.58 ±0.32% |
+| dotty | 0.1.2 | 14.59 ±0.55% | 4.67 ±0.68% |
+| dot-access | 1.0.0 | 3.65 ±0.41% | 3.53 ±0.27% |
+
+In this run, observe-js compiled and cached a JavaScript getter for each path during warmup. [observe-js getter implementation](https://github.com/Polymer/observe-js/blob/9bb2c57d851820c55a92097c99be69101a0e9697/src/observe.js#L398)
 
 [![js-standard-style](https://cdn.rawgit.com/feross/standard/master/badge.svg)](https://github.com/feross/standard)
